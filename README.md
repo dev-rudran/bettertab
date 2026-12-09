@@ -6,6 +6,6 @@ Live: https://dev-rudran.github.io/bettertab/
 
 Changes from the extension:
 - Runs as a normal web page (settings, notes and wallpapers are saved in the browser's local storage).
-- No extension-only features: in-place updates, update notices and "Keep watching" tracking are removed.
+- No extension-only features: in-place updates, update notices, "Keep watching" tracking and the Gmail accounts widget are removed.
 
 Licensed under the MIT License, see [LICENSE](LICENSE).

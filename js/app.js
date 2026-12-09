@@ -12,7 +12,6 @@ import { createSearch, ENGINES } from './search.js';
 import { flip, exit, measure, play, reducedMotion } from './motion.js';
 import { openNotes, NOTES_ICON } from './notes.js';
 import { setClock24 } from './timefmt.js';
-import { loadGoogleAccounts } from './google-widget.js';
 import { checkForUpdate, dismissUpdate, currentVersion, REPO } from './updates.js';
 import { canUpdateInPlace, installUpdate, forgetFolder, folderName, JUST_UPDATED } from './updater.js';
 import { pictureColors, clockFillFor, swatchBg, BASE_SWATCHES } from './palette.js';
@@ -2700,8 +2699,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && st
 // The first time Gmail accounts are found on this browser, a "Gmail accounts" widget is added
 // for them (once; remove it and it stays gone, and it's always in + → Widgets).
 async function addGoogleFolder() {
+  return; // Gmail widget removed in the web version
   if (state.gaccAdded) return;
-  const list = await loadGoogleAccounts().catch(() => []);
+  const list = [];
   if (!list.length) return; // not signed in to Gmail yet: try again later
   state.gaccAdded = true;
   save();

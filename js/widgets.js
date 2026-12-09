@@ -19,7 +19,6 @@ import { uiConfirm } from './ui-dialog.js';
 import * as P from './pinterest.js';
 import { extraWidgets } from './widgets-more.js';
 import { teamWidgets } from './team-widgets.js';
-import { googleWidgets } from './google-widget.js';
 import { fmtTime, use24 } from './timefmt.js';
 import { tidyHints } from './settings-ui.js';
 
@@ -646,7 +645,7 @@ export const WIDGET_TYPES = {
 /* ---------- Pinterest ---------- */
 const pinMemo = new Map(); // widget id -> last pins, so a settings change redraws instantly
 
-Object.assign(WIDGET_TYPES, extraWidgets, teamWidgets, googleWidgets);
+Object.assign(WIDGET_TYPES, extraWidgets, teamWidgets);
 
 WIDGET_TYPES.pinterest = {
   name: 'Pinterest',
@@ -1716,7 +1715,7 @@ export function createWidgetLayer({ layer, getList, save, getBounds, getSettings
   }
 
   function render() {
-    const list = getList();
+    const list = getList().filter((w) => WIDGET_TYPES[w.type]); // skip removed widget types (e.g. Gmail)
     const ids = new Set(list.map((w) => w.id));
     for (const [id, el] of mounted) if (!ids.has(id)) { el.remove(); mounted.delete(id); }
     layer.classList.toggle('grid-mode', gridOn());
