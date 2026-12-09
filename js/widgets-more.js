@@ -128,23 +128,24 @@ function onDay(ev, day) {
 }
 
 /* ---------------- GitHub contributions ---------------- */
-// Read from github.com/users/<name>/contributions, the same public page the profile shows.
-// Cached for 30 minutes per name so every new tab doesn't ask GitHub again.
+// GitHub's own contributions page can't be read from a normal website (no CORS), so the web
+// version reads the same public data through github-contributions-api.jogruber.de.
+// Cached for 30 minutes per name so every new tab doesn't ask again.
 const GH_TTL = 30 * 60 * 1000;
 async function loadContrib(user, force = false) {
   const key = 'gh:' + user.toLowerCase();
   if (!force) {
     try { const hit = JSON.parse(localStorage.getItem(key)); if (hit && Date.now() - hit.at < GH_TTL) return hit; } catch { /* no cache */ }
   }
-  const r = await fetch(`https://github.com/users/${encodeURIComponent(user)}/contributions`, { credentials: 'omit' });
+  const r = await fetch(`https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(user)}?y=last`, { credentials: 'omit' });
   if (r.status === 404) throw new Error('No GitHub user with that name.');
   if (!r.ok) throw new Error('Couldn’t reach GitHub.');
-  const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
-  const days = [...doc.querySelectorAll('[data-date][data-level]')]
-    .map((td) => ({ date: td.getAttribute('data-date'), level: +td.getAttribute('data-level') || 0 }))
+  const j = await r.json();
+  const days = (j.contributions || [])
+    .map((c) => ({ date: c.date, level: +c.level || 0 }))
     .sort((a, b) => (a.date < b.date ? -1 : 1));
   if (!days.length) throw new Error('Couldn’t read that contribution graph.');
-  const total = +((doc.querySelector('h2')?.textContent || '').replace(/[^\d]/g, '')) || 0;
+  const total = +(j.total?.lastYear ?? Object.values(j.total || {})[0]) || 0;
   const data = { at: Date.now(), user, days, total };
   try { localStorage.setItem(key, JSON.stringify(data)); } catch { /* full */ }
   return data;
